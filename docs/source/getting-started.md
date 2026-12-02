@@ -102,6 +102,11 @@ print(f"Training samples: {train_images.shape[0]}")
 print(f"Image shape: {train_images.shape[1:]}")
 ```
 
+Outside an experiment (scripts, notebooks), `prepare_dataset` downloads the
+dataset before returning. Inside an experimaestro experiment, the download is
+deferred until a task needs the data (see the section
+"Using with Experimaestro" below).
+
 ## Working with Different Data Types
 
 ### CSV Data
@@ -144,7 +149,9 @@ hf_dataset = ds.dataset
 
 ## Using with Experimaestro
 
-Datamaestro integrates seamlessly with [experimaestro](http://experimaestro.github.io/experimaestro-python/) for experiment management:
+Datamaestro integrates with [experimaestro](http://experimaestro.github.io/experimaestro-python/)
+for experiment management. Dataset configurations can be used as parameters of
+tasks, like any other configuration:
 
 ```python
 from experimaestro import experiment
@@ -152,12 +159,25 @@ from datamaestro import prepare_dataset
 
 @experiment()
 def my_experiment():
-    # Datasets are automatically tracked
+    # Inside an experiment, nothing is downloaded here
     ds = prepare_dataset("com.lecun.mnist")
 
-    # Use in your experiment
-    train_model(ds.train)
+    # The dataset is a parameter of the task
+    TrainModel.C(train=ds.train).submit()
 ```
+
+Inside an active experiment, `prepare_dataset` does not download anything:
+it only returns the dataset configuration. Dataset configurations are
+experimaestro `Prepare` configurations, so the framework downloads (and
+prepares) the dataset when the experiment runs, before the first task that
+references it starts. This keeps experiment planning fast (e.g. in
+`dry_run` mode, no data is downloaded), and datasets that no task uses are
+never downloaded.
+
+As a consequence, the experiment code itself should not read the data (e.g.
+`ds.train.images.data()`), since the files might not be there yet; this
+should happen in tasks. When the experiment code needs the data, use
+`prepare_dataset(..., download=True)` to download it immediately.
 
 ## Data Storage Location
 

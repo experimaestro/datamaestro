@@ -26,6 +26,11 @@ from pathlib import Path
 ds = prepare_dataset("com.lecun.mnist", context=Path("/custom/path"))
 ```
 
+The dataset is downloaded before returning, except inside an experimaestro
+experiment, where the download is deferred until a task uses the dataset
+(pass `download=True` to download immediately). See
+[Getting Started](../getting-started.md), section "Using with Experimaestro".
+
 ```{eval-rst}
 .. autofunction:: datamaestro.context.prepare_dataset
 ```
