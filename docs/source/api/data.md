@@ -281,25 +281,23 @@ class ClassificationMatrix(Matrix):
 
 ## Type Annotations with Experimaestro
 
-Data types use experimaestro's annotation system ({py:class}`~experimaestro.Param`,
-{py:class}`~experimaestro.Option`, {py:class}`~experimaestro.Meta`):
+Data types use experimaestro's annotation system ({py:class}`~experimaestro.Param`
+and {py:class}`~experimaestro.Meta`):
 
 ```python
-from experimaestro import Param, Option, Meta
+from experimaestro import Param, Meta, field
 from datamaestro.data import Base
 
 class MyData(Base):
     # Required parameter
     path: Param[Path]
 
-    # Optional parameter with default
-    encoding: Param[str] = "utf-8"
-
-    # Option (not serialized, for runtime configuration)
-    cache_size: Option[int] = 1000
+    # Optional parameter with default (not in the identifier when unchanged)
+    encoding: Param[str] = field(default="utf-8", ignore_default=True)
 
     # Metadata (not part of configuration identity)
-    description: Meta[str] = ""
+    cache_size: Meta[int] = field(default=1000)
+    description: Meta[str] = field(default="")
 ```
 
 See the [experimaestro documentation](https://experimaestro-python.readthedocs.io/)

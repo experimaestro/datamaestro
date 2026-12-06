@@ -26,7 +26,6 @@ from typing import (
 )
 from experimaestro import (  # noqa: F401 (re-exports)
     Param,
-    Option,
     Config,
     Meta,
 )
